@@ -65,14 +65,14 @@ export function AddDonationModal({ onDonationAdded, donorProfile }: AddDonationM
     try {
       const donationId = uuidv4();
       
-      // Upload Images
-      const imageUrls: string[] = [];
-      for (const file of images) {
-        const imageRef = ref(storage, `donations/${donationId}/${file.name}`);
-        const snapshot = await uploadBytes(imageRef, file);
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        imageUrls.push(downloadURL);
-      }
+      // Upload Images in PARALLEL for speed
+      const imageUrls: string[] = await Promise.all(
+        images.map(async (file) => {
+          const imageRef = ref(storage, `donations/${donationId}/${file.name}`);
+          const snapshot = await uploadBytes(imageRef, file);
+          return getDownloadURL(snapshot.ref);
+        })
+      );
 
       // Convert availableUntil to a Date object or timestamp
       const availableUntilDate = new Date(data.availableUntil);
@@ -95,8 +95,8 @@ export function AddDonationModal({ onDonationAdded, donorProfile }: AddDonationM
         createdAt: serverTimestamp()
       });
 
-      // trigger SMS api route would be called here
-      await fetch('/api/sms/trigger', {
+      // Fire SMS trigger in background — do NOT await, it should not block the donor
+      fetch('/api/sms/trigger', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ donationId, lat: donorProfile?.location?.lat, lng: donorProfile?.location?.lng })
