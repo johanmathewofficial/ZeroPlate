@@ -117,7 +117,7 @@ export function AddDonationModal({ onDonationAdded, donorProfile }: AddDonationM
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
+      <DialogTrigger>
         <Button className="bg-primary hover:bg-primary/90 text-white font-semibold">
           + Add New Donation
         </Button>

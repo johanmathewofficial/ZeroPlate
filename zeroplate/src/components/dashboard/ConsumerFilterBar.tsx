@@ -40,7 +40,7 @@ export function ConsumerFilterBar({ filters, setFilters }: ConsumerFilterBarProp
             <Label className="font-semibold text-foreground shrink-0">Dietary:</Label>
             <ToggleGroup 
               type="single" 
-              value={filters.foodType} 
+              value={filters.foodType as any} 
               onValueChange={(val) => val && setFilters(f => ({ ...f, foodType: val as any }))}
               className="bg-background border rounded-md p-1"
             >

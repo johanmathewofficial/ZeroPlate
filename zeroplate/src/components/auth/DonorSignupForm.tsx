@@ -21,7 +21,7 @@ export function DonorSignupForm() {
   const router = useRouter();
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<DonorSignupFormData>({
-    resolver: zodResolver(donorSignupSchema),
+    resolver: zodResolver(donorSignupSchema) as any,
     defaultValues: {
       dailyAvailable: false,
       location: { lat: 0, lng: 0 }
